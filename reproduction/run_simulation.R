@@ -14,9 +14,9 @@
 # Results are written to results/scenarioX_summary.csv and ..._mse.csv.
 # ===========================================================================
 
-source("R/adaptive_go.R")
-source("R/competitors.R")
-source("R/simulation.R")
+library(adaGO)
+source("reproduction/competitors.R")
+source("reproduction/simulation.R")
 
 args      <- commandArgs(trailingOnly = TRUE)
 scenario  <- if (length(args) >= 1) args[1] else "both"
