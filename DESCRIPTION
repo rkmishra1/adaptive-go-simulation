@@ -1,0 +1,35 @@
+Package: adaGO
+Type: Package
+Title: Triple-Shrinkage Adaptive Penalized Regression via Coordinate Descent
+Version: 0.1.0
+Authors@R: c(
+    person("R. K.", "Mishra", email = "rkmishra.stat@gmail.com",
+           role = c("aut", "cre")),
+    person("A.", "Mishra", role = "aut"),
+    person("G.", "Garg", role = "aut")
+    )
+Description: Fits the adaptive Generalized O'Sullivan ('Ad-GO') estimator for
+    linear regression, a penalty combining an L1 sparsity term, a ridge-type
+    shrinkage term toward a scaled least-squares fit, and adaptive
+    per-coefficient penalty weights. The three shrinkage parameters are
+    selected jointly over a grid by Bayesian information criterion (BIC) or
+    K-fold cross-validation, using a pathwise coordinate-descent algorithm
+    with warm starts. Setting the adaptive weights to one recovers the
+    non-adaptive 'GO' estimator. See Wang, Li and Tsai (2007)
+    <doi:10.1093/biomet/asm004> for the BIC selection criterion used to tune
+    the regularization path.
+License: MIT + file LICENSE
+URL: https://github.com/rkmishra1/Triple-Shrinkage-Adaptive-GO
+BugReports: https://github.com/rkmishra1/Triple-Shrinkage-Adaptive-GO/issues
+Encoding: UTF-8
+Depends: R (>= 3.5)
+Imports:
+    stats,
+    graphics
+Suggests:
+    testthat (>= 3.0.0),
+    knitr,
+    rmarkdown
+Config/testthat/edition: 3
+RoxygenNote: 7.3.1
+VignetteBuilder: knitr

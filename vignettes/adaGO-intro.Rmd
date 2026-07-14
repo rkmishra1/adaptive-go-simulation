@@ -1,0 +1,81 @@
+---
+title: "Introduction to adaGO"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Introduction to adaGO}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+## The Ad-GO estimator
+
+The adaptive Generalized O'Sullivan (Ad-GO) estimator is a linear-regression
+penalty combining three shrinkage mechanisms:
+
+* an $\ell_1$ sparsity penalty, controlled by $\lambda_1$;
+* a ridge-type penalty shrinking coefficients toward a scaled
+  least-squares fit, controlled by $\lambda_2$ and a target multiplier
+  $\kappa$;
+* adaptive per-coefficient penalty weights $w_j$, so that coefficients with
+  a small preliminary estimate are penalized more heavily.
+
+Setting the weights to 1 recovers the non-adaptive GO estimator. All three
+shrinkage parameters $(\lambda_1, \lambda_2, \kappa)$ are selected jointly
+over a grid, by BIC or K-fold cross-validation, using a pathwise
+coordinate-descent algorithm with warm starts.
+
+## Fitting a model
+
+```{r setup}
+library(adaGO)
+
+set.seed(1)
+n <- 100
+p <- 20
+x <- matrix(rnorm(n * p), n, p)
+beta <- c(rep(2, 4), rep(0, p - 4))
+y <- drop(x %*% beta) + rnorm(n)
+
+fit <- adaGO(x, y)
+fit
+```
+
+`coef()` returns the fitted coefficients, including the intercept:
+
+```{r}
+coef(fit)
+```
+
+`predict()` evaluates the fitted model at new predictor values:
+
+```{r}
+predict(fit, newx = x[1:5, ])
+```
+
+## Non-adaptive GO and cross-validation tuning
+
+Setting `adaptive = FALSE` fits the non-adaptive GO estimator (all penalty
+weights equal to 1). Setting `criterion = "cv"` selects
+$(\lambda_1, \lambda_2, \kappa)$ by K-fold cross-validation instead of BIC.
+
+```{r}
+fit_go <- adaGO(x, y, adaptive = FALSE, criterion = "cv", nfolds = 5)
+fit_go
+```
+
+## Coefficient path
+
+`plot()` shows the Ad-GO coefficient path over the searched $\lambda_1$
+grid, at the selected $(\lambda_2, \kappa)$ pair; the dashed line marks the
+selected $\lambda_1$.
+
+```{r, fig.width = 6, fig.height = 4}
+plot(fit)
+```

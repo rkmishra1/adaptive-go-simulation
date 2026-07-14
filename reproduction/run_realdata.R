@@ -10,10 +10,10 @@
 # Writes results/realdata_summary.csv and results/realdata_raw.csv.
 # ===========================================================================
 
-source("R/adaptive_go.R")
-source("R/competitors.R")
-source("R/simulation.R")
-source("R/realdata.R")
+library(adaGO)
+source("reproduction/competitors.R")
+source("reproduction/simulation.R")
+source("reproduction/realdata.R")
 
 args     <- commandArgs(trailingOnly = TRUE)
 nsplits  <- if (length(args) >= 1) as.integer(args[1]) else 100L
