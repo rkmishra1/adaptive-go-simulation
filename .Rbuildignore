@@ -1,0 +1,9 @@
+^reproduction$
+^docs$
+^\.github$
+^README\.Rmd$
+^LICENSE\.md$
+^cran-comments\.md$
+^\.Rproj\.user$
+^.*\.Rproj$
+^results$

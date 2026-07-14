@@ -1,20 +1,20 @@
 <div align="center">
 
-# Adaptive GO
+# adaGO
 
-### Triple-Shrinkage Penalized Regression via Coordinate Descent
+### Triple-Shrinkage Adaptive Penalized Regression via Coordinate Descent
 
-*Reproducible `R` code for the **adaptive Generalized O'Sullivan (Ad-GO)** estimator.*
+*An `R` package implementing the **adaptive Generalized O'Sullivan (Ad-GO)** estimator.*
 
-[![R](https://img.shields.io/badge/R-%E2%89%A54.0-276DC3?logo=r&logoColor=white)](https://www.r-project.org/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![R](https://img.shields.io/badge/R-%E2%89%A53.5-276DC3?logo=r&logoColor=white)](https://www.r-project.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE.md)
 [![Tuning](https://img.shields.io/badge/tuning-BIC%20%7C%20CV-success)](#-tuning)
 
 </div>
 
 ---
 
-The Ad-GO estimator combines **three shrinkage parameters** $(\lambda_1, \lambda_2, \kappa)$ with **adaptive penalty weights** in a pathwise coordinate-descent algorithm, tuned by BIC and cross-validation. This repository reproduces the full simulation study, timing table, MSE boxplots, and a real-data application on two benchmark datasets.
+The Ad-GO estimator combines **three shrinkage parameters** $(\lambda_1, \lambda_2, \kappa)$ with **adaptive penalty weights** in a pathwise coordinate-descent algorithm, tuned by BIC and cross-validation. The `adaGO` package (in `R/`) exposes this estimator through a single entry point, `adaGO()`, with standard `coef()`, `predict()`, `print()`, and `plot()` methods. The `reproduction/` directory additionally reproduces the full simulation study, timing table, MSE boxplots, and a real-data application on two benchmark datasets from the accompanying manuscript.
 
 ---
 
@@ -110,26 +110,62 @@ Crossed with $\rho \in \{0, 0.5, 0.75\}$, over 100 replications.
 
 ---
 
+## Installation
+
+`adaGO` is not yet on CRAN. Install the development version from GitHub:
+
+```r
+# install.packages("remotes")
+remotes::install_github("rkmishra1/Triple-Shrinkage-Adaptive-GO")
+```
+
 ## Quick Start
 
+```r
+library(adaGO)
+
+set.seed(1)
+n <- 100; p <- 20
+x <- matrix(rnorm(n * p), n, p)
+beta <- c(rep(2, 4), rep(0, p - 4))
+y <- drop(x %*% beta) + rnorm(n)
+
+fit <- adaGO(x, y)                              # Ad-GO, tuned by BIC
+coef(fit)
+predict(fit, newx = x[1:5, ])
+plot(fit)
+
+adaGO(x, y, adaptive = FALSE, criterion = "cv") # non-adaptive GO, tuned by 5-fold CV
+```
+
+See `vignette("adaGO-intro")` for a walkthrough, and `?adaGO` for the full
+argument list (candidate grids for $\lambda_1, \lambda_2, \kappa$, adaptive
+weight exponent, intercept, tolerance, etc.).
+
+---
+
+## Reproducing the Manuscript
+
+The `reproduction/` directory (not part of the installed package) reproduces
+the manuscript's simulation study, timing table, MSE boxplots, and real-data
+application against six competing methods.
+
 ```bash
-Rscript install_deps.R          # one-time: glmnet, ncvreg, pls, lars
-Rscript tests/test_ago.R        # sanity-check the estimator (fast)
+Rscript reproduction/install_deps.R          # one-time: glmnet, ncvreg, ppls, lars
 ```
 
 | Goal | Command |
 |------|---------|
-| Full simulation (100 reps) | `Rscript run_simulation.R both 100` |
-| Quick simulation (Scenario 1, 25 reps) | `Rscript run_simulation.R 1 25` |
-| Real-data application | `Rscript run_realdata.R` |
-| MSE boxplots (Scenario 1) | `Rscript make_boxplots.R 1` |
-| Timing table | `Rscript run_timing.R` |
+| Full simulation (100 reps) | `Rscript reproduction/run_simulation.R both 100` |
+| Quick simulation (Scenario 1, 25 reps) | `Rscript reproduction/run_simulation.R 1 25` |
+| Real-data application | `Rscript reproduction/run_realdata.R` |
+| MSE boxplots (Scenario 1) | `Rscript reproduction/make_boxplots.R 1` |
+| Timing table | `Rscript reproduction/run_timing.R` |
 
-All outputs written to `results/` (git-ignored).
+Run these from the repository root, with `adaGO` installed. All outputs are
+written to `results/` (git-ignored).
 
----
-
-## Real-Data Application
+### Real-Data Application
 
 | Dataset | Source | $n$ | $p$ | Response |
 |---------|--------|:---:|:---:|----------|
@@ -137,8 +173,8 @@ All outputs written to `results/` (git-ignored).
 | **diabetes** | `lars` | 442 | 10 | disease progression |
 
 ```bash
-Rscript run_realdata.R          # 100 splits, 70/30 train/test
-Rscript run_realdata.R 25       # quick: 25 splits
+Rscript reproduction/run_realdata.R          # 100 splits, 70/30 train/test
+Rscript reproduction/run_realdata.R 25       # quick: 25 splits
 ```
 
 ---
@@ -146,19 +182,25 @@ Rscript run_realdata.R 25       # quick: 25 splits
 ## Repository Layout
 
 ```
-R/
-├── adaptive_go.R    coordinate descent, λ-path, BIC & CV tuning for Ad-GO / GO
-├── competitors.R    glmnet / ncvreg wrappers, BIC path selection, adaptive weights
-├── simulation.R     data generation, standardization, (CZ, IZ, MSE), shared fit core
-└── realdata.R       dataset loaders, train/test split evaluation (MSPE, model size)
+R/                    the adaGO package source
+├── adaGO-package.R   package-level documentation
+├── core.R            coordinate descent, λ-path, BIC & CV tuning (internal engine)
+├── adaGO.R           adaGO(): standardization, weights, fitting, tuning
+└── methods.R         print / coef / predict / plot S3 methods
+tests/testthat/        unit tests for the package
+vignettes/              adaGO-intro.Rmd walkthrough
 
-run_simulation.R     Tables 6.1 / 6.2   (Scenario 1 & 2)
-run_realdata.R       real-data application (cookie NIR + diabetes)
-run_timing.R         Table 6.4           (computation time vs p)
-make_boxplots.R      MSE boxplots        (Figures Boxplot1 / Boxplot2)
-tests/test_ago.R     self-checks for the coordinate-descent core
-install_deps.R       installs glmnet, ncvreg, pls, lars
-docs/figures/        figures embedded in this README
+reproduction/          manuscript reproduction scripts (not part of the package)
+├── competitors.R      glmnet / ncvreg wrappers, BIC path selection, adaptive weights
+├── simulation.R       data generation, standardization, (CZ, IZ, MSE), shared fit core
+├── realdata.R         dataset loaders, train/test split evaluation (MSPE, model size)
+├── run_simulation.R   Tables 6.1 / 6.2   (Scenario 1 & 2)
+├── run_realdata.R     real-data application (cookie NIR + diabetes)
+├── run_timing.R       Table 6.4           (computation time vs p)
+├── make_boxplots.R    MSE boxplots        (Figures Boxplot1 / Boxplot2)
+└── install_deps.R     installs glmnet, ncvreg, ppls, lars
+
+docs/figures/          figures embedded in this README
 ```
 
 ---
@@ -169,10 +211,10 @@ docs/figures/        figures embedded in this README
 BIC = n · log(RSS/n) + log(n) · df,    df = number of nonzero coefficients
 ```
 
-(Wang et al. 2007 — operational form of Eq. 5.5). Each method is also tuned by K-fold CV: `cv.glmnet`/`cv.ncvreg` for glmnet/SCAD methods, `ago_cv` over the $(\lambda_1, \lambda_2, \kappa)$ grid for GO/Ad-GO.
+(Wang et al. 2007 — operational form of Eq. 5.5). `adaGO(..., criterion = "cv")` selects $(\lambda_1, \lambda_2, \kappa)$ by K-fold cross-validation instead. The `reproduction/` scripts tune the six competing methods the same way: `cv.glmnet`/`cv.ncvreg` for glmnet/SCAD methods, the same CV machinery over the $(\lambda_1, \lambda_2, \kappa)$ grid for GO/Ad-GO.
 
 ---
 
 ## License
 
-[MIT](LICENSE) © 2026 R. K. Mishra, A. Mishra, G. Garg
+[MIT](LICENSE.md) © 2026 R. K. Mishra, A. Mishra, G. Garg

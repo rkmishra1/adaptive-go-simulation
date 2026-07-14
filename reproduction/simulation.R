@@ -61,6 +61,8 @@ fit_methods_std <- function(Xs, yc, enet_alpha = 0.5, gamma = 1,
                             nl1 = 25L, nfolds = 5L, tol = 1e-7, maxit = 1000L) {
   w_ad  <- adaptive_weights(init_coef(Xs, yc), gamma)
   w_one <- rep(1, ncol(Xs))
+  l1seq_one <- adaGO:::make_l1seq(Xs, yc, w_one, nl1)
+  l1seq_ad  <- adaGO:::make_l1seq(Xs, yc, w_ad,  nl1)
   list(
     "Lasso (BIC)"    = fit_glmnet_bic(Xs, yc, alpha = 1),
     "Lasso (CV)"     = fit_glmnet_cv (Xs, yc, alpha = 1,          nfolds = nfolds),
@@ -72,10 +74,10 @@ fit_methods_std <- function(Xs, yc, enet_alpha = 0.5, gamma = 1,
     "Ad-Enet (CV)"   = fit_glmnet_cv (Xs, yc, alpha = enet_alpha, penalty.factor = w_ad, nfolds = nfolds),
     "SCAD (BIC)"     = fit_scad_bic(Xs, yc),
     "SCAD (CV)"      = fit_scad_cv (Xs, yc, nfolds = nfolds),
-    "GO (BIC)"       = ago_bic(Xs, yc, w_one, l2seq, kapseq, nl1, tol, maxit),
-    "GO (CV)"        = ago_cv (Xs, yc, w_one, l2seq, kapseq, nl1, nfolds, tol, maxit),
-    "Ad-GO (BIC)"    = ago_bic(Xs, yc, w_ad,  l2seq, kapseq, nl1, tol, maxit),
-    "Ad-GO (CV)"     = ago_cv (Xs, yc, w_ad,  l2seq, kapseq, nl1, nfolds, tol, maxit)
+    "GO (BIC)"       = adaGO:::ago_bic(Xs, yc, w_one, l1seq_one, l2seq, kapseq, tol, maxit)$beta,
+    "GO (CV)"        = adaGO:::ago_cv (Xs, yc, w_one, l1seq_one, l2seq, kapseq, nfolds, tol, maxit)$beta,
+    "Ad-GO (BIC)"    = adaGO:::ago_bic(Xs, yc, w_ad,  l1seq_ad,  l2seq, kapseq, tol, maxit)$beta,
+    "Ad-GO (CV)"     = adaGO:::ago_cv (Xs, yc, w_ad,  l1seq_ad,  l2seq, kapseq, nfolds, tol, maxit)$beta
   )
 }
 

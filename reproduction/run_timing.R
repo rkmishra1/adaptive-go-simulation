@@ -6,9 +6,9 @@
 #   Rscript run_timing.R
 # ===========================================================================
 
-source("R/adaptive_go.R")
-source("R/competitors.R")
-source("R/simulation.R")
+library(adaGO)
+source("reproduction/competitors.R")
+source("reproduction/simulation.R")
 
 n     <- 500
 P     <- c(100, 500, 1000, 3000, 5000)
@@ -25,7 +25,7 @@ for (p in P) {
   st  <- standardize(dat$X, dat$y); Xs <- st$Xs; yc <- st$yc
   w   <- adaptive_weights(init_coef(Xs, yc))
   o   <- rep(1, p)
-  l1  <- make_l1seq(Xs, yc, o, nl1 = 100L)          # 100-point lambda grid
+  l1  <- adaGO:::make_l1seq(Xs, yc, o, nl1 = 100L)  # 100-point lambda grid
   rows[[length(rows) + 1]] <- data.frame(
     p        = p,
     Lasso    = time_fit(fit_glmnet_bic(Xs, yc, alpha = 1)),
@@ -33,8 +33,8 @@ for (p in P) {
     `Ad-Lasso` = time_fit(fit_glmnet_bic(Xs, yc, alpha = 1,   penalty.factor = w)),
     `Ad-Enet`  = time_fit(fit_glmnet_bic(Xs, yc, alpha = 0.5, penalty.factor = w)),
     SCAD     = time_fit(fit_scad_bic(Xs, yc)),
-    GO       = time_fit(ago_path(Xs, yc, o, l1, 0.1, 0.9, TOL, MAXIT)),
-    `Ad-GO`  = time_fit(ago_path(Xs, yc, w, l1, 0.1, 0.9, TOL, MAXIT)),
+    GO       = time_fit(adaGO:::ago_path(Xs, yc, o, l1, 0.1, 0.9, TOL, MAXIT)),
+    `Ad-GO`  = time_fit(adaGO:::ago_path(Xs, yc, w, l1, 0.1, 0.9, TOL, MAXIT)),
     check.names = FALSE, row.names = NULL)
 }
 tab <- do.call(rbind, rows)
